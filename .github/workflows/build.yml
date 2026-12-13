@@ -54,7 +54,9 @@ jobs:
 
       - name: Set up Android SDK
         if: steps.import.outputs.ready == 'true'
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools'
 
       - name: Install Android SDK 34
         if: steps.import.outputs.ready == 'true'
