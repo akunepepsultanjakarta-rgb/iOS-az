@@ -294,13 +294,13 @@ class LauncherActivity : Activity() {
         if (!Prefs.get(this, "control_center")) return super.dispatchTouchEvent(ev)
         when (ev.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
-                trackingControlSwipe = ev.y <= dpi(70) && ev.x >= widthForGesture() * 0.55f
+                trackingControlSwipe = ev.y <= dpi(105) && ev.x >= widthForGesture() * 0.48f
                 controlSwipeX = ev.x
                 controlSwipeY = ev.y
             }
             MotionEvent.ACTION_MOVE -> {
-                if (trackingControlSwipe && ev.y - controlSwipeY >= dpi(72) &&
-                    kotlin.math.abs(ev.x - controlSwipeX) < dpi(150)) {
+                if (trackingControlSwipe && ev.y - controlSwipeY >= dpi(46) &&
+                    kotlin.math.abs(ev.x - controlSwipeX) < dpi(190)) {
                     trackingControlSwipe = false
                     showControlCenter()
                     return true
