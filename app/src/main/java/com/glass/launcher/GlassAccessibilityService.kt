@@ -170,7 +170,13 @@ class GlassAccessibilityService : AccessibilityService() {
         island = null
     }
 
-    fun showIslandNotification(appName: String, title: String, message: String, action: PendingIntent? = null) {
+    fun showIslandNotification(
+        appName: String,
+        title: String,
+        message: String,
+        action: PendingIntent? = null,
+        icon: Drawable? = null
+    ) {
         handler.post {
             if (!Prefs.get(this, "dynamic_island")) return@post
             if (island == null) showIsland()
@@ -179,9 +185,9 @@ class GlassAccessibilityService : AccessibilityService() {
             val onTap: (() -> Unit)? = action?.let { pending ->
                 { try { pending.send() } catch (_: PendingIntent.CanceledException) {} }
             }
-            current.showNotification(appName, line, onTap)
+            current.showNotification(appName, line, onTap, icon)
             handler.removeCallbacks(islandResetRunnable)
-            handler.postDelayed(islandResetRunnable, 5000)
+            handler.postDelayed(islandResetRunnable, 7000)
         }
     }
 
