@@ -176,9 +176,10 @@ class GlassAccessibilityService : AccessibilityService() {
             if (island == null) showIsland()
             val current = island ?: return@post
             val line = if (message.isBlank()) title else "$title · $message"
-            current.showNotification(appName, line, if (action == null) null else {
-                try { action.send() } catch (_: PendingIntent.CanceledException) {}
-            })
+            val onTap: (() -> Unit)? = action?.let { pending ->
+                { try { pending.send() } catch (_: PendingIntent.CanceledException) {} }
+            }
+            current.showNotification(appName, line, onTap)
             handler.removeCallbacks(islandResetRunnable)
             handler.postDelayed(islandResetRunnable, 5000)
         }
