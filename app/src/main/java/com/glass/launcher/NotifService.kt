@@ -9,16 +9,16 @@ import android.service.notification.StatusBarNotification
 class NotifService : NotificationListenerService() {
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
-        if (sbn.packageName == packageName || sbn.isOngoing) return
+        if (sbn.packageName == packageName) return
 
         val n = sbn.notification
         if (n.flags and Notification.FLAG_GROUP_SUMMARY != 0) return
-        if (n.category == Notification.CATEGORY_TRANSPORT) return
 
         val extras = n.extras
-        val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString() ?: return
-        val text = (extras.getCharSequence(Notification.EXTRA_TEXT)
-            ?: extras.getCharSequence(Notification.EXTRA_BIG_TEXT))?.toString() ?: ""
+        val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty()
+        val text = (extras.getCharSequence(Notification.EXTRA_BIG_TEXT)
+            ?: extras.getCharSequence(Notification.EXTRA_TEXT))?.toString().orEmpty()
+        if (title.isBlank() && text.isBlank()) return
 
         val pm = packageManager
         var label = sbn.packageName
@@ -39,12 +39,15 @@ class NotifService : NotificationListenerService() {
         }
         val displayName = styled?.first ?: label
         val displayIcon = styled?.second
+        val displayTitle = title.ifBlank { displayName }
 
-        if (Prefs.get(this, "banner")) {
-            GlassAccessibilityService.instance?.showBanner(displayName, displayIcon, title, text, n.contentIntent)
+        // Ongoing media/call/navigation notifications belong in the Island,
+        // but should not repeatedly pop as ordinary banners.
+        if (Prefs.get(this, "banner") && !sbn.isOngoing) {
+            GlassAccessibilityService.instance?.showBanner(displayName, displayIcon, displayTitle, text, n.contentIntent)
         }
         if (Prefs.get(this, "dynamic_island")) {
-            GlassAccessibilityService.instance?.showIslandNotification(displayName, title, text, n.contentIntent)
+            GlassAccessibilityService.instance?.showIslandNotification(displayName, displayTitle, text, n.contentIntent, displayIcon)
         }
     }
 }
