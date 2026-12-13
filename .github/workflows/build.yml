@@ -21,12 +21,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Import project archive if present
+      - name: Import project archive
         id: import
         shell: bash
         run: |
-          if [ -f .bootstrap/GlassLauncher-source.tar.xz.b64 ]; then
-            base64 --decode .bootstrap/GlassLauncher-source.tar.xz.b64 | tar -xJf -
+          if [ -f .bootstrap/part0 ]; then
+            cat .bootstrap/part0 .bootstrap/part1 .bootstrap/part2 .bootstrap/part3 .bootstrap/part4 > /tmp/GlassLauncher-source.tar.xz.b64
+            base64 --decode /tmp/GlassLauncher-source.tar.xz.b64 | tar -xJf -
             cp -a GlassLauncher/. .
             rm -rf GlassLauncher .bootstrap
             git config user.name "github-actions[bot]"
@@ -40,7 +41,7 @@ jobs:
           elif [ -f app/build.gradle.kts ]; then
             echo "ready=true" >> "$GITHUB_OUTPUT"
           else
-            echo "Project archive not uploaded yet; source import will run on the next push."
+            echo "Android project archive is missing."
             echo "ready=false" >> "$GITHUB_OUTPUT"
           fi
 
