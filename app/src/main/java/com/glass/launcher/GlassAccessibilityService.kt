@@ -1,6 +1,7 @@
 package com.glass.launcher
 
 import android.accessibilityservice.AccessibilityService
+import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -169,13 +170,15 @@ class GlassAccessibilityService : AccessibilityService() {
         island = null
     }
 
-    fun showIslandNotification(appName: String, title: String, message: String) {
+    fun showIslandNotification(appName: String, title: String, message: String, action: PendingIntent? = null) {
         handler.post {
             if (!Prefs.get(this, "dynamic_island")) return@post
             if (island == null) showIsland()
             val current = island ?: return@post
             val line = if (message.isBlank()) title else "$title · $message"
-            current.showNotification(appName, line)
+            current.showNotification(appName, line, if (action == null) null else {
+                try { action.send() } catch (_: PendingIntent.CanceledException) {}
+            })
             handler.removeCallbacks(islandResetRunnable)
             handler.postDelayed(islandResetRunnable, 5000)
         }
@@ -278,11 +281,11 @@ class GlassAccessibilityService : AccessibilityService() {
 
     // ---------------- Banner notifikasi ----------------
 
-    fun showBanner(appName: String, icon: Drawable?, title: String, text: String) {
+    fun showBanner(appName: String, icon: Drawable?, title: String, text: String, action: PendingIntent? = null) {
         handler.post {
             val w = wm ?: return@post
             dismissBannerNow()
-            val v = buildBanner(appName, icon, title, text)
+            val v = buildBanner(appName, icon, title, text, action)
             val lp = WindowManager.LayoutParams(
                 WindowManager.LayoutParams.MATCH_PARENT,
                 WindowManager.LayoutParams.WRAP_CONTENT,
@@ -306,7 +309,7 @@ class GlassAccessibilityService : AccessibilityService() {
         }
     }
 
-    private fun buildBanner(appName: String, icon: Drawable?, title: String, text: String): View {
+    private fun buildBanner(appName: String, icon: Drawable?, title: String, text: String, action: PendingIntent?): View {
         val wrap = FrameLayout(this)
         wrap.setPadding(dpi(10), dpi(8), dpi(10), 0)
 
@@ -355,7 +358,10 @@ class GlassAccessibilityService : AccessibilityService() {
 
         val width = minOf(resources.displayMetrics.widthPixels - dpi(20), dpi(420))
         wrap.addView(card, FrameLayout.LayoutParams(width, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL))
-        wrap.setOnClickListener { dismissBanner() }
+        wrap.setOnClickListener {
+            dismissBanner()
+            try { action?.send() } catch (_: PendingIntent.CanceledException) {}
+        }
         return wrap
     }
 

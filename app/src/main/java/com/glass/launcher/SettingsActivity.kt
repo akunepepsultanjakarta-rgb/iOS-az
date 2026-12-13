@@ -28,6 +28,7 @@ class SettingsActivity : Activity() {
     private lateinit var heading: TextView
     private lateinit var statusA11y: TextView
     private lateinit var statusNotif: TextView
+    private lateinit var statusWriteSettings: TextView
     private lateinit var wallpaperStatus: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -74,11 +75,23 @@ class SettingsActivity : Activity() {
         island.addView(switchRow("Aktifkan Dynamic Island", "dynamic_island") {
             GlassAccessibilityService.instance?.applyPrefs()
         })
-        island.addView(label("Memerlukan layanan aksesibilitas Glass Launcher.", 12f, false, 0xAAFFFFFF.toInt()))
+        island.addView(label("Memerlukan layanan aksesibilitas Glass Launcher. Notifikasi akan muncul di sini setelah akses diberikan.", 12f, false, 0xAAFFFFFF.toInt()))
+        island.addView(glassButton("Tes Dynamic Island") {
+            val service = GlassAccessibilityService.instance
+            if (service == null) Toast.makeText(this, "Aktifkan layanan aksesibilitas dahulu", Toast.LENGTH_LONG).show()
+            else service.showIslandNotification("Glass Launcher", "Dynamic Island aktif", "Ketuk untuk memperluas tampilan")
+        })
         island.addView(glassButton("Buka pengaturan aksesibilitas") { open(Settings.ACTION_ACCESSIBILITY_SETTINGS) })
 
         val cc = card("Control Center", "Di layar utama, usap turun dari pojok kanan atas untuk membuka panel kontrol. Kecerahan dan volume dapat diatur dari panel; kontrol Wi-Fi, Bluetooth, dan jaringan membuka panel sistem Android.")
         cc.addView(switchRow("Aktifkan Control Center", "control_center") {})
+        cc.addView(label("Buka dari layar utama dengan usap turun dari area kanan atas. Wi-Fi, Bluetooth, dan data seluler membuka kontrol resmi Android; slider volume dan kecerahan mengubah pengaturan perangkat.", 12f, false, 0xAAFFFFFF.toInt()))
+        statusWriteSettings = label("", 12f, true, Color.WHITE)
+        cc.addView(statusWriteSettings)
+        cc.addView(glassButton("Izinkan pengaturan kecerahan") {
+            if (Settings.System.canWrite(this)) Toast.makeText(this, "Izin sudah aktif", Toast.LENGTH_SHORT).show()
+            else open(Settings.ACTION_MANAGE_WRITE_SETTINGS)
+        })
 
         val status = card("Bar status bergaya iOS", "Menampilkan jam, sinyal, Wi-Fi, dan baterai di atas aplikasi. Tampilan ini menggantikan sebagian area status asli dengan overlay.")
         status.addView(switchRow("Tampilkan bar status iOS", "statusbar") {
@@ -92,6 +105,11 @@ class SettingsActivity : Activity() {
         notif.addView(switchRow("Tampilkan banner notifikasi", "banner") {})
         statusNotif = label("", 13f, true, Color.WHITE)
         notif.addView(statusNotif)
+        notif.addView(glassButton("Tes banner notifikasi") {
+            val service = GlassAccessibilityService.instance
+            if (service == null) Toast.makeText(this, "Aktifkan layanan aksesibilitas dahulu", Toast.LENGTH_LONG).show()
+            else service.showBanner("Glass Launcher", null, "Notifikasi percobaan", "Banner bergaya iOS berhasil ditampilkan.")
+        })
         notif.addView(glassButton("Beri akses notifikasi") { open(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS) })
 
         val ccHome = card("Jadikan launcher utama", "Pilih Glass Launcher sebagai aplikasi layar utama agar tampilan ini muncul saat tombol Home ditekan.")
@@ -188,9 +206,10 @@ class SettingsActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        statusA11y.text = if (GlassAccessibilityService.instance != null) "● Aktif" else "○ Belum aktif"
+        statusA11y.text = if (GlassAccessibilityService.instance != null) "● Layanan aksesibilitas aktif" else "○ Layanan aksesibilitas belum diaktifkan"
         val enabled = Settings.Secure.getString(contentResolver, "enabled_notification_listeners") ?: ""
-        statusNotif.text = if (enabled.contains(packageName)) "● Aktif" else "○ Belum aktif"
+        statusNotif.text = if (enabled.contains(packageName)) "● Akses notifikasi aktif" else "○ Akses notifikasi belum diberikan"
+        if (::statusWriteSettings.isInitialized) statusWriteSettings.text = if (Settings.System.canWrite(this)) "● Izin kecerahan aktif" else "○ Izin kecerahan belum diberikan"
         updateWallpaperStatus()
 
         anim?.cancel()

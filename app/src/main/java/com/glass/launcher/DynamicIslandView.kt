@@ -19,6 +19,7 @@ class DynamicIslandView(context: Context) : FrameLayout(context) {
     private var expanded = false
     private var defaultTitle = "Glass Launcher"
     private var defaultDetail = "Ketuk untuk melihat"
+    private var notificationAction: (() -> Unit)? = null
 
     init {
         clipChildren = false
@@ -43,13 +44,17 @@ class DynamicIslandView(context: Context) : FrameLayout(context) {
         pill.addView(detail, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         addView(pill, LayoutParams(dp(122), dp(34), Gravity.TOP or Gravity.CENTER_HORIZONTAL))
         title.text = "●  ${defaultTitle}"
-        pill.setOnClickListener { setExpanded(!expanded) }
+        pill.setOnClickListener {
+            val action = notificationAction
+            if (expanded && action != null) action.invoke() else setExpanded(!expanded)
+        }
         pill.isClickable = true
         isClickable = false
         isFocusable = false
     }
 
-    fun showNotification(app: String, message: String) {
+    fun showNotification(app: String, message: String, onTap: (() -> Unit)? = null) {
+        notificationAction = onTap
         defaultTitle = app.take(40)
         defaultDetail = message.take(100)
         title.text = defaultTitle
@@ -61,6 +66,7 @@ class DynamicIslandView(context: Context) : FrameLayout(context) {
     fun reset() {
         defaultTitle = "Glass Launcher"
         defaultDetail = "Ketuk untuk melihat"
+        notificationAction = null
         title.text = "●  $defaultTitle"
         detail.text = defaultDetail
         detail.visibility = View.GONE

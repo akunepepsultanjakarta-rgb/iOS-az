@@ -41,10 +41,10 @@ class NotifService : NotificationListenerService() {
         val displayIcon = styled?.second
 
         if (Prefs.get(this, "banner")) {
-            GlassAccessibilityService.instance?.showBanner(displayName, displayIcon, title, text)
+            GlassAccessibilityService.instance?.showBanner(displayName, displayIcon, title, text, n.contentIntent)
         }
         if (Prefs.get(this, "dynamic_island")) {
-            GlassAccessibilityService.instance?.showIslandNotification(displayName, title, text)
+            GlassAccessibilityService.instance?.showIslandNotification(displayName, title, text, n.contentIntent)
         }
     }
 }
