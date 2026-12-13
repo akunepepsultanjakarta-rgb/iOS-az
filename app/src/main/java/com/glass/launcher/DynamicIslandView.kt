@@ -59,7 +59,7 @@ class DynamicIslandView(context: Context) : FrameLayout(context) {
         pill.addView(appIcon, LinearLayout.LayoutParams(dp(27), dp(27)).apply {
             marginEnd = dp(9)
         })
-        pill.addView(textColumn, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
+        pill.addView(textColumn, LinearLayout.LayoutParams(0,
             LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         addView(pill, LayoutParams(dp(122), dp(34), Gravity.TOP or Gravity.CENTER_HORIZONTAL))
 
