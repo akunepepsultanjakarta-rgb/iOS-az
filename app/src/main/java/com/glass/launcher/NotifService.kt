@@ -47,7 +47,13 @@ class NotifService : NotificationListenerService() {
             GlassAccessibilityService.instance?.showBanner(displayName, displayIcon, displayTitle, text, n.contentIntent)
         }
         if (Prefs.get(this, "dynamic_island")) {
-            GlassAccessibilityService.instance?.showIslandNotification(displayName, displayTitle, text, n.contentIntent, displayIcon)
+            GlassAccessibilityService.instance?.showIslandNotification(
+                displayName, displayTitle, text, n.contentIntent, displayIcon, sbn.key, sbn.isOngoing
+            )
         }
+    }
+
+    override fun onNotificationRemoved(sbn: StatusBarNotification) {
+        GlassAccessibilityService.instance?.clearIslandNotification(sbn.key)
     }
 }
