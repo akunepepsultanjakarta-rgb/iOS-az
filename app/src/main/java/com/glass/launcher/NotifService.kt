@@ -33,12 +33,10 @@ class NotifService : NotificationListenerService() {
             icon = try { n.smallIcon?.loadDrawable(this) } catch (_: Exception) { null }
         }
 
-        val styled = icon?.let {
-            if (Prefs.get(this, "icon_style", true)) IconStyler.style(this, sbn.packageName, label, it, dpi(40))
-            else Pair(label, it)
+        val displayName = label
+        val displayIcon = icon?.let {
+            if (Prefs.get(this, "icon_style", true)) IconStyler.style(this, it, dpi(40)) else it
         }
-        val displayName = styled?.first ?: label
-        val displayIcon = styled?.second
         val displayTitle = title.ifBlank { displayName }
 
         // Ongoing media/call/navigation notifications belong in the Island,
