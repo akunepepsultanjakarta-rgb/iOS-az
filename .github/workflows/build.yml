@@ -1,0 +1,83 @@
+name: Build APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Import project archive if present
+        id: import
+        shell: bash
+        run: |
+          if [ -f .bootstrap/GlassLauncher-source.tar.xz.b64 ]; then
+            base64 --decode .bootstrap/GlassLauncher-source.tar.xz.b64 | tar -xJf -
+            cp -a GlassLauncher/. .
+            rm -rf GlassLauncher .bootstrap
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            if ! git diff --cached --quiet; then
+              git commit -m "Add Glass Launcher Android project"
+              git push origin "HEAD:${GITHUB_REF_NAME}"
+            fi
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          elif [ -f app/build.gradle.kts ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Project archive not uploaded yet; source import will run on the next push."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up JDK 17
+        if: steps.import.outputs.ready == 'true'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        if: steps.import.outputs.ready == 'true'
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK 34
+        if: steps.import.outputs.ready == 'true'
+        run: sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Set up Gradle
+        if: steps.import.outputs.ready == 'true'
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build debug APK
+        if: steps.import.outputs.ready == 'true'
+        run: gradle --no-daemon --stacktrace assembleDebug
+
+      - name: Verify APK exists
+        if: steps.import.outputs.ready == 'true'
+        run: test -s app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Upload APK artifact
+        if: steps.import.outputs.ready == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: GlassLauncher-debug
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
