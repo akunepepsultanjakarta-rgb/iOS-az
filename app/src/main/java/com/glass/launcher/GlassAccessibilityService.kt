@@ -51,6 +51,7 @@ class GlassAccessibilityService : AccessibilityService() {
     private var island: DynamicIslandView? = null
     private var receiverOn = false
     private var netCb: ConnectivityManager.NetworkCallback? = null
+    private var islandNotificationKey: String? = null
     private val dismissRunnable = Runnable { dismissBanner() }
     private val islandResetRunnable = Runnable { island?.reset() }
 
@@ -175,7 +176,9 @@ class GlassAccessibilityService : AccessibilityService() {
         title: String,
         message: String,
         action: PendingIntent? = null,
-        icon: Drawable? = null
+        icon: Drawable? = null,
+        notificationKey: String? = null,
+        keepAlive: Boolean = false
     ) {
         handler.post {
             if (!Prefs.get(this, "dynamic_island")) return@post
@@ -185,9 +188,20 @@ class GlassAccessibilityService : AccessibilityService() {
             val onTap: (() -> Unit)? = action?.let { pending ->
                 { try { pending.send() } catch (_: PendingIntent.CanceledException) {} }
             }
+            islandNotificationKey = notificationKey
             current.showNotification(appName, line, onTap, icon)
             handler.removeCallbacks(islandResetRunnable)
-            handler.postDelayed(islandResetRunnable, 7000)
+            if (!keepAlive) handler.postDelayed(islandResetRunnable, 7000)
+        }
+    }
+
+    fun clearIslandNotification(notificationKey: String?) {
+        handler.post {
+            if (notificationKey == null || notificationKey == islandNotificationKey) {
+                handler.removeCallbacks(islandResetRunnable)
+                islandNotificationKey = null
+                island?.reset()
+            }
         }
     }
 
