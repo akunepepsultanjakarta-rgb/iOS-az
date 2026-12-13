@@ -127,7 +127,7 @@ class ControlCenterPanel(
         if (Build.VERSION.SDK_INT >= 29) {
             val action = when (which) {
                 "wifi" -> Settings.Panel.ACTION_WIFI
-                "bluetooth" -> Settings.Panel.ACTION_BLUETOOTH
+                "bluetooth" -> Settings.ACTION_BLUETOOTH_SETTINGS
                 else -> Settings.Panel.ACTION_INTERNET_CONNECTIVITY
             }
             openSettings(action)
