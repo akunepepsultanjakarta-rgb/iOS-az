@@ -71,7 +71,7 @@ class SettingsActivity : Activity() {
         home.addView(switchRow("Efek tekan tombol dan ikon", "button_effect") {})
         home.addView(switchRow("Animasi buka/tutup aplikasi", "app_animation") {})
 
-        val island = card("Dynamic Island", "Pil kecil hitam di bagian atas layar. Dapat menampilkan ringkasan notifikasi; ketuk untuk memperluasnya.")
+        val island = card("Dynamic Island", "Menampilkan notifikasi baru dan aktivitas yang sedang berjalan. Ketuk sekali untuk memperluas, lalu ketuk lagi untuk membuka aplikasi sumbernya.")
         island.addView(switchRow("Aktifkan Dynamic Island", "dynamic_island") {
             GlassAccessibilityService.instance?.applyPrefs()
         })
@@ -83,9 +83,9 @@ class SettingsActivity : Activity() {
         })
         island.addView(glassButton("Buka pengaturan aksesibilitas") { open(Settings.ACTION_ACCESSIBILITY_SETTINGS) })
 
-        val cc = card("Control Center", "Di layar utama, usap turun dari pojok kanan atas untuk membuka panel kontrol. Kecerahan dan volume dapat diatur dari panel; kontrol Wi-Fi, Bluetooth, dan jaringan membuka panel sistem Android.")
+        val cc = card("Control Center", "Usap turun dari bagian kanan atas layar utama. Panel berisi slider kecerahan dan volume, senter, Jangan Ganggu, kunci rotasi, serta pintasan Wi-Fi, Bluetooth, data, mode pesawat, dan penghemat baterai.")
         cc.addView(switchRow("Aktifkan Control Center", "control_center") {})
-        cc.addView(label("Buka dari layar utama dengan usap turun dari area kanan atas. Wi-Fi, Bluetooth, dan data seluler membuka kontrol resmi Android; slider volume dan kecerahan mengubah pengaturan perangkat.", 12f, false, 0xAAFFFFFF.toInt()))
+        cc.addView(label("Senter membutuhkan izin kamera. Jangan Ganggu membutuhkan izin akses kebijakan notifikasi. Kunci rotasi dan kecerahan membutuhkan izin ubah pengaturan. Radio Wi-Fi/Bluetooth tetap memakai panel resmi Android karena dibatasi sistem.", 12f, false, 0xAAFFFFFF.toInt()))
         statusWriteSettings = label("", 12f, true, Color.WHITE)
         cc.addView(statusWriteSettings)
         cc.addView(glassButton("Izinkan pengaturan kecerahan") {
