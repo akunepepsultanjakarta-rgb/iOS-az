@@ -78,7 +78,7 @@ class ControlCenterPanel(
             tile("Jangan ganggu", "Fokus", "☾") { toggleDoNotDisturb() })
         addRow(sheet,
             tile("Kunci rotasi", "Layar otomatis", "↻") { toggleRotationLock() },
-            tile("Penghemat baterai", "Mode daya", "▰") { openSettings(Settings.ACTION_POWER_USAGE_SUMMARY) })
+            tile("Penghemat baterai", "Mode daya", "▰") { openSettings("android.settings.POWER_USAGE_SUMMARY") })
 
         sheet.addView(text("Kecerahan", 13f, Color.WHITE).apply {
             setPadding(2, dp(9), 0, dp(2))
